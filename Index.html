@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0a0a0a">
+    <title>VoiceMode-Rico</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(145deg, #0a0a0a 0%, #1a1a2e 100%);
+            min-height: 100vh;
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -1px;
+        }
+
+        .subtitle {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .security-badge {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 15px;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: 10px;
+            margin-top: 15px;
+            font-size: 11px;
+            color: #10b981;
+        }
+
+        .security-badge svg {
+            width: 16px;
+            height: 16px;
+            fill: #10b981;
+        }
+
+        .recorder-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px 0;
+        }
+
+        .record-btn {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: none;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 40px rgba(102, 126, 234, 0.4);
+        }
+
+        .record-btn:active {
+            transform: scale(0.95);
+        }
+
+        .record-btn.recording {
+            background: linear-gradient(135deg, #f5576c 0%, #f093fb 100%);
+            box-shadow: 0 10px 40px rgba(245, 87, 108, 0.5);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .record-btn svg {
+            width: 40px;
+            height: 40px;
+            fill: white;
+        }
+
+        .timer {
+            font-size: 48px;
+            font-weight: 300;
+            margin-top: 30px;
+            font-variant-numeric: tabular-nums;
+            color: #fff;
+        }
+
+        .status {
+            font-size: 14px;
+            color: #888;
+            margin-top: 10px;
+            height: 20px;
+        }
+
+        .effects-section {
+            padding: 20px 0;
+        }
+
+        .effects-title {
+            font-size: 14px;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .effects-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .effect-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 15px 10px;
+            color: #fff;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .effect-btn.selected {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-color: transparent;
+        }
+
+        .effect-btn .icon {
+            font-size: 24px;
+        }
+
+        .action-section {
+            padding: 20px 0 40px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: 18px;
+            border-radius: 14px;
+            border: none;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .action-btn.play {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+        }
+
+        .action-btn.share {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+        }
+
+        .action-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .action-btn svg {
+            width: 20px;
+            height: 20px;
+            fill: currentColor;
+        }
+
+        .hidden { display: none !important; }
+
+        .waveform {
+            width: 100%;
+            height: 60px;
+            margin-top: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+        }
+
+        .waveform-bar {
+            width: 4px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 2px;
+            transition: height 0.1s ease;
+        }
+
+        .processing-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid rgba(255, 255, 255, 0.1);
+            border-top-color: #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .processing-text {
+            margin-top: 20px;
+            color: #888;
+            font-size: 14px;
+        }
+
+        .wipe-toast {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(16, 185, 129, 0.95);
+            color: white;
+            padding: 20px 40px;
+            border-radius: 16px;
+            font-weight: 600;
+            font-size: 16px;
+            z-index: 200;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        .wipe-toast svg {
+            width: 28px;
+            height: 28px;
+            fill: white;
+        }
+
+        @keyframes fadeOut {
+            0% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+            100% { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+        }
+
+        .local-badge {
+            margin-top: 10px;
+            font-size: 10px;
+            color: #666;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1 class="logo">VoiceMode-Rico</h1>
+            <p class="subtitle">Voice Changer</p>
+            <div class="security-badge">
+                <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/></svg>
+                <span>100% Local • Aucun serveur • Auto-suppression</span>
+            </div>
+            <p class="local-badge">📱 Fichier autonome - Aucune connexion requise</p>
+        </header>
+
+        <section class="recorder-section">
+            <button class="record-btn" id="recordBtn">
+                <svg viewBox="0 0 24 24" id="micIcon">
+                    <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm-1-9c0-.55.45-1 1-1s1 .45 1 1v6c0 .55-.45 1-1 1s-1-.45-1-1V5z"/>
+                    <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
+                </svg>
+                <svg viewBox="0 0 24 24" id="stopIcon" class="hidden">
+                    <rect x="6" y="6" width="12" height="12" rx="2"/>
+                </svg>
+            </button>
+
+            <div class="waveform" id="waveform"></div>
+            <div class="timer" id="timer">0:00</div>
+            <p class="status" id="status">Appuie pour enregistrer</p>
+        </section>
+
+        <section class="effects-section">
+            <p class="effects-title">Effets vocaux</p>
+            <div class="effects-grid">
+                <button class="effect-btn selected" data-effect="cyborg"><span class="icon">🦾</span><span>Cyborg</span></button>
+                <button class="effect-btn" data-effect="anonymous"><span class="icon">🎭</span><span>Anonyme</span></button>
+                <button class="effect-btn" data-effect="deep"><span class="icon">👹</span><span>Grave</span></button>
+                <button class="effect-btn" data-effect="helium"><span class="icon">🎈</span><span>Hélium</span></button>
+                <button class="effect-btn" data-effect="dark"><span class="icon">🌑</span><span>Dark</span></button>
+                <button class="effect-btn" data-effect="alien"><span class="icon">👽</span><span>Alien</span></button>
+                <button class="effect-btn" data-effect="demon"><span class="icon">😈</span><span>Demon</span></button>
+                <button class="effect-btn" data-effect="hexafluorure"><span class="icon">🧪</span><span>Hexafluorure</span></button>
+                <button class="effect-btn" data-effect="optimus"><span class="icon">🤖</span><span>Optimus</span></button>
+            </div>
+        </section>
+
+        <section class="action-section">
+            <button class="action-btn play" id="playBtn" disabled>
+                <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                Écouter
+            </button>
+            <button class="action-btn share" id="shareBtn" disabled>
+                <svg viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg>
+                Partager
+            </button>
+        </section>
+    </div>
+
+    <div class="processing-overlay hidden" id="processingOverlay">
+        <div class="spinner"></div>
+        <p class="processing-text">Application de l'effet...</p>
+    </div>
+
+    <script>
+        class VoiceModeRico {
+            constructor() {
+                this.mediaRecorder = null;
+                this.audioChunks = [];
+                this.audioContext = null;
+                this.originalBuffer = null;
+                this.processedBuffer = null;
+                this.isRecording = false;
+                this.isPlaying = false;
+                this.startTime = 0;
+                this.timerInterval = null;
+                this.currentEffect = 'cyborg';
+                this.sourceNode = null;
+                this.init();
+            }
+
+            init() {
+                this.recordBtn = document.getElementById('recordBtn');
+                this.micIcon = document.getElementById('micIcon');
+                this.stopIcon = document.getElementById('stopIcon');
+                this.timer = document.getElementById('timer');
+                this.status = document.getElementById('status');
+                this.playBtn = document.getElementById('playBtn');
+                this.shareBtn = document.getElementById('shareBtn');
+                this.effectBtns = document.querySelectorAll('.effect-btn');
+                this.waveform = document.getElementById('waveform');
+                this.processingOverlay = document.getElementById('processingOverlay');
+
+                for (let i = 0; i < 30; i++) {
+                    const bar = document.createElement('div');
+                    bar.className = 'waveform-bar';
+                    bar.style.height = '4px';
+                    this.waveform.appendChild(bar);
+                }
+                this.waveformBars = this.waveform.querySelectorAll('.waveform-bar');
+
+                this.recordBtn.addEventListener('click', () => this.toggleRecording());
+                this.playBtn.addEventListener('click', () => this.togglePlayback());
+                this.shareBtn.addEventListener('click', () => this.shareAudio());
+                this.effectBtns.forEach(btn => btn.addEventListener('click', () => this.selectEffect(btn)));
+            }
+
+            async toggleRecording() {
+                if (this.isRecording) this.stopRecording();
+                else await this.startRecording();
+            }
+
+            async startRecording() {
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, sampleRate: 44100 } });
+                    this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                    this.mediaRecorder = new MediaRecorder(stream, { mimeType: 'audio/webm' });
+                    this.audioChunks = [];
+
+                    const analyser = this.audioContext.createAnalyser();
+                    const source = this.audioContext.createMediaStreamSource(stream);
+                    source.connect(analyser);
+                    analyser.fftSize = 64;
+                    const dataArray = new Uint8Array(analyser.frequencyBinCount);
+
+                    const updateWaveform = () => {
+                        if (!this.isRecording) return;
+                        analyser.getByteFrequencyData(dataArray);
+                        this.waveformBars.forEach((bar, i) => bar.style.height = Math.max(4, (dataArray[i] || 0) / 4) + 'px');
+                        requestAnimationFrame(updateWaveform);
+                    };
+
+                    this.mediaRecorder.ondataavailable = (e) => this.audioChunks.push(e.data);
+                    this.mediaRecorder.onstop = async () => {
+                        stream.getTracks().forEach(track => track.stop());
+                        await this.processAudio(new Blob(this.audioChunks, { type: 'audio/webm' }));
+                    };
+
+                    this.mediaRecorder.start();
+                    this.isRecording = true;
+                    this.startTime = Date.now();
+                    this.updateTimer();
+                    this.timerInterval = setInterval(() => this.updateTimer(), 100);
+                    this.recordBtn.classList.add('recording');
+                    this.micIcon.classList.add('hidden');
+                    this.stopIcon.classList.remove('hidden');
+                    this.status.textContent = 'Enregistrement...';
+                    this.playBtn.disabled = true;
+                    this.shareBtn.disabled = true;
+                    updateWaveform();
+                } catch (err) {
+                    this.status.textContent = 'Autorise le micro';
+                }
+            }
+
+            stopRecording() {
+                if (this.mediaRecorder && this.isRecording) {
+                    this.mediaRecorder.stop();
+                    this.isRecording = false;
+                    clearInterval(this.timerInterval);
+                    this.recordBtn.classList.remove('recording');
+                    this.micIcon.classList.remove('hidden');
+                    this.stopIcon.classList.add('hidden');
+                    this.status.textContent = 'Traitement...';
+                    this.waveformBars.forEach(bar => bar.style.height = '4px');
+                }
+            }
+
+            updateTimer() {
+                const elapsed = Date.now() - this.startTime;
+                const seconds = Math.floor(elapsed / 1000);
+                this.timer.textContent = `${Math.floor(seconds / 60)}:${(seconds % 60).toString().padStart(2, '0')}`;
+            }
+
+            async processAudio(blob) {
+                this.processingOverlay.classList.remove('hidden');
+                try {
+                    this.originalBuffer = await this.audioContext.decodeAudioData(await blob.arrayBuffer());
+                    await this.applyEffect();
+                    this.playBtn.disabled = false;
+                    this.shareBtn.disabled = false;
+                    this.status.textContent = 'Prêt à partager';
+                } catch (err) {
+                    this.status.textContent = 'Erreur';
+                }
+                this.processingOverlay.classList.add('hidden');
+            }
+
+            async applyEffect() {
+                if (!this.originalBuffer) return;
+                this.processingOverlay.classList.remove('hidden');
+
+                const offlineCtx = new OfflineAudioContext(this.originalBuffer.numberOfChannels, this.originalBuffer.length, this.originalBuffer.sampleRate);
+                const source = offlineCtx.createBufferSource();
+                source.buffer = this.originalBuffer;
+                let lastNode = source;
+
+                switch (this.currentEffect) {
+                    case 'cyborg':
+                        // Heavy robotic voice - very unrecognizable
+                        source.playbackRate.value = 0.9;
+                        const cyDist = offlineCtx.createWaveShaper();
+                        cyDist.curve = this.makeDistortionCurve(150);
+                        const cyFilter = offlineCtx.createBiquadFilter();
+                        cyFilter.type = 'bandpass';
+                        cyFilter.frequency.value = 1200;
+                        cyFilter.Q.value = 8;
+                        lastNode.connect(cyDist);
+                        cyDist.connect(cyFilter);
+                        lastNode = cyFilter;
+                        break;
+                    case 'anonymous':
+                        // Pitch shifted + filtered - like anonymous caller
+                        source.playbackRate.value = 0.85;
+                        const anFilter = offlineCtx.createBiquadFilter();
+                        anFilter.type = 'lowpass';
+                        anFilter.frequency.value = 2000;
+                        const anDist = offlineCtx.createWaveShaper();
+                        anDist.curve = this.makeDistortionCurve(30);
+                        lastNode.connect(anFilter);
+                        anFilter.connect(anDist);
+                        lastNode = anDist;
+                        break;
+                    case 'deep':
+                        // Deep voice - FLUIDE, léger ralentissement + filtre grave
+                        source.playbackRate.value = 0.88;
+                        const deepFilter = offlineCtx.createBiquadFilter();
+                        deepFilter.type = 'lowshelf';
+                        deepFilter.frequency.value = 500;
+                        deepFilter.gain.value = 10;
+                        const deepLP = offlineCtx.createBiquadFilter();
+                        deepLP.type = 'lowpass';
+                        deepLP.frequency.value = 2500;
+                        lastNode.connect(deepFilter);
+                        deepFilter.connect(deepLP);
+                        lastNode = deepLP;
+                        break;
+                    case 'helium':
+                        // High pitched chipmunk - unrecognizable
+                        source.playbackRate.value = 1.6;
+                        const heFilter = offlineCtx.createBiquadFilter();
+                        heFilter.type = 'highpass';
+                        heFilter.frequency.value = 400;
+                        lastNode.connect(heFilter);
+                        lastNode = heFilter;
+                        break;
+                    case 'dark':
+                        // Dark voice - FLUIDE, plus de distortion que de ralentissement
+                        source.playbackRate.value = 0.9;
+                        const darkDist = offlineCtx.createWaveShaper();
+                        darkDist.curve = this.makeDistortionCurve(100);
+                        const darkFilter = offlineCtx.createBiquadFilter();
+                        darkFilter.type = 'lowpass';
+                        darkFilter.frequency.value = 1800;
+                        const darkBoost = offlineCtx.createBiquadFilter();
+                        darkBoost.type = 'lowshelf';
+                        darkBoost.frequency.value = 400;
+                        darkBoost.gain.value = 8;
+                        lastNode.connect(darkDist);
+                        darkDist.connect(darkFilter);
+                        darkFilter.connect(darkBoost);
+                        lastNode = darkBoost;
+                        break;
+                    case 'alien':
+                        // Alien voice - heavily processed
+                        source.playbackRate.value = 1.25;
+                        const alFilter = offlineCtx.createBiquadFilter();
+                        alFilter.type = 'bandpass';
+                        alFilter.frequency.value = 1800;
+                        alFilter.Q.value = 10;
+                        const alDist = offlineCtx.createWaveShaper();
+                        alDist.curve = this.makeDistortionCurve(60);
+                        lastNode.connect(alFilter);
+                        alFilter.connect(alDist);
+                        lastNode = alDist;
+                        break;
+                    case 'demon':
+                        // Demonic voice - FLUIDE, grave + distortion forte
+                        source.playbackRate.value = 0.82;
+                        const demDist = offlineCtx.createWaveShaper();
+                        demDist.curve = this.makeDistortionCurve(150);
+                        const demFilter = offlineCtx.createBiquadFilter();
+                        demFilter.type = 'lowpass';
+                        demFilter.frequency.value = 2000;
+                        const demBoost = offlineCtx.createBiquadFilter();
+                        demBoost.type = 'lowshelf';
+                        demBoost.frequency.value = 300;
+                        demBoost.gain.value = 12;
+                        lastNode.connect(demDist);
+                        demDist.connect(demFilter);
+                        demFilter.connect(demBoost);
+                        lastNode = demBoost;
+                        break;
+                    case 'hexafluorure':
+                        // Hexafluorure SF6 - voix grave mais fluide et déformée
+                        source.playbackRate.value = 0.78;
+                        const hexFilter = offlineCtx.createBiquadFilter();
+                        hexFilter.type = 'lowpass';
+                        hexFilter.frequency.value = 3000;
+                        const hexBoost = offlineCtx.createBiquadFilter();
+                        hexBoost.type = 'peaking';
+                        hexBoost.frequency.value = 200;
+                        hexBoost.Q.value = 2;
+                        hexBoost.gain.value = 15;
+                        const hexDist = offlineCtx.createWaveShaper();
+                        hexDist.curve = this.makeDistortionCurve(25);
+                        lastNode.connect(hexFilter);
+                        hexFilter.connect(hexBoost);
+                        hexBoost.connect(hexDist);
+                        lastNode = hexDist;
+                        break;
+                    case 'optimus':
+                        // Optimus Prime - robotique mais FLUIDE, pas de ralentissement
+                        source.playbackRate.value = 1.0;
+                        const optDist = offlineCtx.createWaveShaper();
+                        optDist.curve = this.makeDistortionCurve(180);
+                        const optFilter1 = offlineCtx.createBiquadFilter();
+                        optFilter1.type = 'bandpass';
+                        optFilter1.frequency.value = 1500;
+                        optFilter1.Q.value = 5;
+                        const optFilter2 = offlineCtx.createBiquadFilter();
+                        optFilter2.type = 'peaking';
+                        optFilter2.frequency.value = 800;
+                        optFilter2.Q.value = 3;
+                        optFilter2.gain.value = 6;
+                        lastNode.connect(optDist);
+                        optDist.connect(optFilter1);
+                        optFilter1.connect(optFilter2);
+                        lastNode = optFilter2;
+                        break;
+                }
+
+                lastNode.connect(offlineCtx.destination);
+                source.start();
+                this.processedBuffer = await offlineCtx.startRendering();
+                this.processingOverlay.classList.add('hidden');
+            }
+
+            makeDistortionCurve(amount) {
+                const samples = 44100, curve = new Float32Array(samples), deg = Math.PI / 180;
+                for (let i = 0; i < samples; i++) {
+                    const x = (i * 2) / samples - 1;
+                    curve[i] = ((3 + amount) * x * 20 * deg) / (Math.PI + amount * Math.abs(x));
+                }
+                return curve;
+            }
+
+            selectEffect(btn) {
+                this.effectBtns.forEach(b => b.classList.remove('selected'));
+                btn.classList.add('selected');
+                this.currentEffect = btn.dataset.effect;
+                if (this.originalBuffer) this.applyEffect();
+            }
+
+            togglePlayback() {
+                if (this.isPlaying) this.stopPlayback();
+                else this.startPlayback();
+            }
+
+            startPlayback() {
+                if (!this.processedBuffer) return;
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                this.sourceNode = ctx.createBufferSource();
+                this.sourceNode.buffer = this.processedBuffer;
+                this.sourceNode.connect(ctx.destination);
+                this.sourceNode.onended = () => { this.isPlaying = false; this.playBtn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg> Écouter'; };
+                this.sourceNode.start();
+                this.isPlaying = true;
+                this.playBtn.innerHTML = '<svg viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg> Pause';
+            }
+
+            stopPlayback() {
+                if (this.sourceNode) { try { this.sourceNode.stop(); } catch(e) {} this.sourceNode = null; }
+                this.isPlaying = false;
+                this.playBtn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg> Écouter';
+            }
+
+            async shareAudio() {
+                if (!this.processedBuffer) return;
+                this.processingOverlay.classList.remove('hidden');
+                document.querySelector('.processing-text').textContent = 'Préparation...';
+
+                try {
+                    const wavBlob = this.bufferToWav(this.processedBuffer);
+                    const file = new File([wavBlob], `Note_vocale.wav`, { type: 'audio/wav' });
+
+                    if (navigator.share && navigator.canShare({ files: [file] })) {
+                        await navigator.share({ files: [file], title: 'Note vocale' });
+                        this.secureWipe();
+                    } else {
+                        const url = URL.createObjectURL(wavBlob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = `Note_vocale.wav`;
+                        a.click();
+                        URL.revokeObjectURL(url);
+                        this.secureWipe();
+                    }
+                } catch (err) {
+                    if (err.name !== 'AbortError') this.status.textContent = 'Erreur';
+                }
+                this.processingOverlay.classList.add('hidden');
+                document.querySelector('.processing-text').textContent = 'Application de l\'effet...';
+            }
+
+            secureWipe() {
+                this.originalBuffer = null;
+                this.processedBuffer = null;
+                this.audioChunks = [];
+                if (this.sourceNode) { try { this.sourceNode.stop(); } catch(e) {} this.sourceNode = null; }
+                if (this.audioContext) { try { this.audioContext.close(); } catch(e) {} this.audioContext = null; }
+                this.timer.textContent = '0:00';
+                this.playBtn.disabled = true;
+                this.shareBtn.disabled = true;
+                this.waveformBars.forEach(bar => bar.style.height = '4px');
+                this.showWipeToast();
+                this.status.textContent = 'Audio supprimé ✓';
+            }
+
+            showWipeToast() {
+                const toast = document.createElement('div');
+                toast.className = 'wipe-toast';
+                toast.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg> Audio supprimé';
+                document.body.appendChild(toast);
+                setTimeout(() => { toast.style.animation = 'fadeOut 0.3s ease forwards'; setTimeout(() => toast.remove(), 300); }, 1500);
+            }
+
+            bufferToWav(buffer) {
+                const numCh = buffer.numberOfChannels, sr = buffer.sampleRate, samples = buffer.length;
+                const dataSize = samples * numCh * 2, bufSize = 44 + dataSize;
+                const ab = new ArrayBuffer(bufSize), v = new DataView(ab);
+                const ws = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+                ws(0, 'RIFF'); v.setUint32(4, bufSize - 8, true); ws(8, 'WAVE'); ws(12, 'fmt ');
+                v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, numCh, true);
+                v.setUint32(24, sr, true); v.setUint32(28, sr * numCh * 2, true);
+                v.setUint16(32, numCh * 2, true); v.setUint16(34, 16, true); ws(36, 'data'); v.setUint32(40, dataSize, true);
+                const ch = []; for (let i = 0; i < numCh; i++) ch.push(buffer.getChannelData(i));
+                let o = 44;
+                for (let i = 0; i < samples; i++) {
+                    for (let c = 0; c < numCh; c++) {
+                        const s = Math.max(-1, Math.min(1, ch[c][i]));
+                        v.setInt16(o, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+                        o += 2;
+                    }
+                }
+                return new Blob([ab], { type: 'audio/wav' });
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => new VoiceModeRico());
+    </script>
+</body>
+</html>
